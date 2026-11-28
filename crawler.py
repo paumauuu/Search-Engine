@@ -3,12 +3,16 @@ from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
 
 # where to start crawling
-root = "https://www.uni-osnabrueck.de/fb8/en/ikw"
+root = "https://www.cia.gov/"
 
+visited = set()
 agenda = [root] # what to crawl next
 
 while agenda:
     url = agenda.pop()
+    if url in visited:
+        continue
+    visited.add(url)
 
     # Get the page
     r = requests.get(
@@ -22,12 +26,16 @@ while agenda:
     if r.status_code != 200:
         continue
 
+    if "text/html" not in r.headers.get("Content-Type", ""):
+        continue
+
     # Parse the page and find all links
     soup = BeautifulSoup(r.content, "html.parser")
     for link in soup.select("a[href]"):
 
         # Get the absolute URL of the link, and remove any fragment (the part after #)
         target, _ = urldefrag(urljoin(r.url, link["href"]))
-        if (target == root or target.startswith(root + "/")):
+        if target.startswith(root) and target not in visited and target not in agenda:
             print("Found ", target)
+            agenda.append(target)
 
