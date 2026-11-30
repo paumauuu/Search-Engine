@@ -1,5 +1,6 @@
 import requests
 from bs4 import BeautifulSoup
+import json
 from urllib.parse import urldefrag, urljoin, urlparse
 
 # Set the starting URL and identify the server we want to crawl
@@ -10,6 +11,7 @@ server = urlparse(link).netloc
 agenda = []
 agenda.append(link)
 visited = []
+pages = {}
 
 while agenda:
     url = agenda.pop()
@@ -43,6 +45,8 @@ while agenda:
 
                 if "text/html" in content_type.lower():
                     soup = BeautifulSoup(req.content, "html.parser")
+                    # Extract and save the text content of the page
+                    pages[req.url] = soup.get_text(" ", strip=True)
 
                     # Find all links on the current page
                     for link in soup.select("a[href]"):
@@ -61,4 +65,7 @@ while agenda:
 print("i'm finished")
 print("visited count:", len(visited))
 print("unique visited count:", len(set(visited)))
-```
+
+# Save all crawled pages so the indexer can access them
+with open("crawled_pages.json", "w", encoding="utf-8") as file:
+    json.dump(pages, file, ensure_ascii=False, indent=2)
