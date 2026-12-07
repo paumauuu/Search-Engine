@@ -2,27 +2,33 @@
 <html>
 <head>
     <title>Search Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
-    <h1>Search Results</h1>
+    <div class="container">
 
-    <p>Results for: {{ query }}</p>
+        <h1>Search Results</h1>
 
-    <!-- display the title, url and a short preview of each page -->
-    {% for page in results %}
-        <div>
-            <h3><a href="{{ page.url }}">{{ page.title }}</a></h3>
-            <p>{{ page.url }}</p>
-            <p>{{ page.teaser }}</p>
-        </div>
-    {% endfor %}
+        <p class="query">Results for: <strong>{{ query }}</strong></p>
 
-    {% if not results %}
-        <p>No results found.</p>
-    {% endif %}
+        <!-- display the title, url and a short preview of each page -->
+        {% for page in results %}
+            <div class="result">
+                <h3><a href="{{ page.url }}">{{ page.title }}</a></h3>
+                <p class="url">{{ page.url }}</p>
+                <p class="teaser">{{ page.teaser }}</p>
+            </div>
+        {% endfor %}
 
-    <a href="/">Back to search</a>
+        {% if not results %}
+            <p class="no-results">No results found.</p>
+        {% endif %}
+
+        <a class="back-link" href="/">← Back to search</a>
+
+    </div>
 
 </body>
 </html>

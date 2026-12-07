@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Lets search the CIA</title>
+    <title>Let's search the CIA</title>
+
+    <!-- Manrope font -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* background and overall design*/
+        /* Background and overall design */
         body {
-            background-color: #142640;
-            color: white;
-            font-family: Arial, sans-serif;
+            background-color: #1d232e;
+            color: #f8f9fc;
+            font-family: 'Manrope', sans-serif;
             text-align: center;
             margin: 0;
         }
 
-        /* this puts everything in the middle*/
+        /* This puts everything in the middle */
         .container {
             height: 95vh;
             display: flex;
@@ -24,45 +27,74 @@
 
         h1 {
             font-size: 40px;
+            font-weight: 700;
             margin-bottom: 5px;
         }
 
         p {
-            color: #c6d0df;
+            color: #a5bfe8;
             margin-bottom: 25px;
+            font-size: 15px;
         }
 
-        /* search bar */
+        /* Search bar */
         input {
             width: 300px;
-            padding: 12px;
-            font-size: 16px;
-            border: none;
-            border-radius: 5px;
+            padding: 13px;
+            font-size: 15px;
+            font-family: 'Manrope', sans-serif;
+            border: 1px solid #718bb8;
+            border-radius: 6px;
+            background-color: #f8f9fc;
+            color: #1d232e;
+            outline: none;
+        }
+
+        input:focus {
+            border: 2px solid #a5bfe8;
+        }
+
+        input::placeholder {
+            color: #8290a5;
         }
 
         button {
-            padding: 12px 20px;
-            font-size: 16px;
-            background-color: #e2e6ed;
-            color: #142640;
+            padding: 13px 22px;
+            font-size: 15px;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 600;
+            background-color: #718bb8;
+            color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 6px;
             cursor: pointer;
+            margin-left: 5px;
         }
 
-        /* changes color a bit when hovering over the button (wow so much feature) */
+        /* Button hover effect */
         button:hover {
-            background-color: #bfc9d9;
+            background-color: #829bc5;
         }
+
+        /* Small pink accent, because why not? */
+        .accent {
+            width: 35px;
+            height: 3px;
+            background-color: #e8a5cb;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
     </style>
 </head>
 <body>
 
     <div class="container">
 
+        <div class="accent"></div>
+
         <h1>Let's search the CIA</h1>
-        <p>crawling through the website of the endless so cool CIA yea</p>
+        <p>crawling through the secrets of the CIA</p>
 
         <form action="/search" method="GET">
             <input type="text" name="q" placeholder="Enter your search..." required>
