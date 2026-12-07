@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request 
 from whoosh.index import open_dir
-from whoosh.qparser import QueryParser, AndGroup
+from whoosh.qparser import MultifieldParser, AndGroup
 
 # Create the Flask application
 app = Flask(__name__)
@@ -8,18 +8,35 @@ app = Flask(__name__)
 # Open the Whoosh index
 ix = open_dir("indexdir")
 
-# Search for pages containing all search words (our whoosh search function)
 def search(query_string):
 
     if not query_string.strip():
         return []
 
-    query = QueryParser("content", ix.schema, group=AndGroup).parse(query_string)
+    #titles are more important than normal content matches
+    parser = MultifieldParser(["title", "content", "url_words"],ix.schema,fieldboosts={"title": 3.0},group=AndGroup)
+
+    query = parser.parse(query_string)
 
     with ix.searcher() as searcher:
         results = searcher.search(query)
 
-        return [result["url"] for result in results]
+        search_results = []
+
+        for result in results:
+
+            #take first 169 characters as  preview of page
+            teaser = result["content"][:169]
+
+            if len(result["content"]) > 169:
+                teaser = teaser + "..."
+
+            #information for user
+            page = {"url": result["url"],"title": result["title"],"teaser": teaser}
+
+            search_results.append(page)
+
+        return search_results
 
 # Display the homepage (defined in index.html)
 @app.route("/")

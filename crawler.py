@@ -4,7 +4,7 @@ import json
 from urllib.parse import urldefrag, urljoin, urlparse
 
 # Set the starting URL and identify the server we want to crawl
-link = "http://info.cern.ch/hypertext/WWW/TheProject.html"
+link = "https://www.cia.gov/"
 server = urlparse(link).netloc
 
 # List of URLs waiting to be visited and URLs already visited
@@ -13,7 +13,7 @@ agenda.append(link)
 visited = []
 pages = {}
 
-while agenda:
+while agenda and len(pages) < 169:
     url = agenda.pop()
 
     if url not in visited:
@@ -45,8 +45,19 @@ while agenda:
 
                 if "text/html" in content_type.lower():
                     soup = BeautifulSoup(req.content, "html.parser")
-                    # Extract and save the text content of the page
-                    pages[req.url] = soup.get_text(" ", strip=True)
+
+                    for element in soup(["script", "style", "noscript"]):
+                        element.decompose()
+
+                    if soup.title is not None:
+                        title = soup.title.get_text(strip=True)
+                    else:
+                        title = req.url
+
+                    content = soup.get_text(" ", strip=True)
+
+                    #now we save both the title and the actual text of the page
+                    pages[req.url] = {"title": title,"content": content}
 
                     # Find all links on the current page
                     for link in soup.select("a[href]"):

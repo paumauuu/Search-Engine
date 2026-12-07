@@ -1,17 +1,21 @@
+from html import parser
 import json
 import os
 from whoosh.index import create_in
 from whoosh.fields import Schema, TEXT, ID
-from whoosh.qparser import AndGroup, QueryParser
+from whoosh.qparser import AndGroup, MultifieldParser
+from whoosh.analysis import RegexTokenizer, LowercaseFilter
 
 # Load the crawled pages from the JSON file
 with open("crawled_pages.json", "r", encoding="utf-8") as file:
     pages = json.load(file)
 
-# Define structure of the index
+#define information we want to have in our index
 schema = Schema(
     url=ID(stored=True, unique=True),
-    content=TEXT
+    url_words=TEXT(analyzer=RegexTokenizer(r"\w+") | LowercaseFilter()),
+    title=TEXT(stored=True),
+    content=TEXT(stored=True)
 )
 
 # Create a directory for the Whoosh index (if it doesn't exist yet)
@@ -25,7 +29,7 @@ ix = create_in("indexdir", schema)
 writer = ix.writer()
 
 for url, content in pages.items():
-    writer.add_document(url=url, content=content)
+    writer.add_document(url=url, url_words=url, title=content["title"], content=content["content"])
 
 writer.commit()
 
@@ -36,8 +40,10 @@ def search(query_string):
     if not query_string.strip():
         return []
 
-    # Convert the search query into a Whoosh query
-    query = QueryParser("content", ix.schema, group=AndGroup).parse(query_string)
+    #create parser for search and define what we search for and boost title by 3 
+    parser = MultifieldParser(["title", "content", "url_words"],ix.schema,fieldboosts={"title": 3.0},group=AndGroup)
+
+    query = parser.parse(query_string)
 
     # Search the index
     with ix.searcher() as searcher:

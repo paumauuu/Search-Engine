@@ -9,10 +9,13 @@
 
     <p>Results for: {{ query }}</p>
 
-    {% for url in results %}
-        <p>
-            <a href="{{ url }}">{{ url }}</a>
-        </p>
+    <!-- display the title, url and a short preview of each page -->
+    {% for page in results %}
+        <div>
+            <h3><a href="{{ page.url }}">{{ page.title }}</a></h3>
+            <p>{{ page.url }}</p>
+            <p>{{ page.teaser }}</p>
+        </div>
     {% endfor %}
 
     {% if not results %}

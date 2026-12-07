@@ -1,17 +1,75 @@
-
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Lets search Cern</title>
+    <title>Lets search the CIA</title>
+
+    <style>
+        /* background and overall design*/
+        body {
+            background-color: #142640;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+        }
+
+        /* this puts everything in the middle*/
+        .container {
+            height: 95vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 40px;
+            margin-bottom: 5px;
+        }
+
+        p {
+            color: #c6d0df;
+            margin-bottom: 25px;
+        }
+
+        /* search bar */
+        input {
+            width: 300px;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            background-color: #e2e6ed;
+            color: #142640;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* changes color a bit when hovering over the button (wow so much feature) */
+        button:hover {
+            background-color: #bfc9d9;
+        }
+    </style>
 </head>
 <body>
 
-    <h1>Lets search Cern</h1>
+    <div class="container">
 
-    <form action="/search" method="GET">
-        <input type="text" name="q" placeholder="Enter your search..." required>
-        <button type="submit">Search</button>
-    </form>
+        <h1>Let's search the CIA</h1>
+        <p>crawling through the website of the endless so cool CIA yea</p>
+
+        <form action="/search" method="GET">
+            <input type="text" name="q" placeholder="Enter your search..." required>
+            <button type="submit">Search</button>
+        </form>
+
+    </div>
 
 </body>
 </html>
