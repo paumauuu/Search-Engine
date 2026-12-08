@@ -5,7 +5,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
+
+<body class="results-page">
 
     <div class="container">
 
@@ -13,12 +14,21 @@
 
         <p class="query">Results for: <strong>{{ query }}</strong></p>
 
-        <!-- display the title, url and a short preview of each page -->
+        <!-- Display the title, URL and a short preview of each page -->
         {% for page in results %}
             <div class="result">
                 <h3><a href="{{ page.url }}">{{ page.title }}</a></h3>
                 <p class="url">{{ page.url }}</p>
-                <p class="teaser">{{ page.teaser }}</p>
+
+                <p class="teaser">
+                    {% for part in page.teaser_parts %}
+                        {% if part.matched %}
+                            <mark>{{ part.text }}</mark>
+                        {% else %}
+                            {{ part.text }}
+                        {% endif %}
+                    {% endfor %}
+                </p>
             </div>
         {% endfor %}
 

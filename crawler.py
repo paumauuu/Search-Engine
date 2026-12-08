@@ -10,14 +10,16 @@ server = urlparse(link).netloc
 # List of URLs waiting to be visited and URLs already visited
 agenda = []
 agenda.append(link)
-visited = []
+visited = set()
 pages = {}
 
-while agenda and len(pages) < 169:
+# Crawl until 500 HTML pages have been indexed or no more URLs are available
+# This limit avoids overloading the server and keeps the crawl manageable
+while agenda and len(pages) < 500:
     url = agenda.pop()
 
     if url not in visited:
-        visited.append(url)
+        visited.add(url)
 
         # Send a request to the current URL
         try:
@@ -35,7 +37,7 @@ while agenda and len(pages) < 169:
                 target = urljoin(url, req.headers["Location"])
                 target = urldefrag(target).url
 
-                if urlparse(target).netloc == server and urlparse(target).scheme in ["http", "https"]:
+                if urlparse(target).netloc == server and urlparse(target).scheme in ["http", "https"] and not urlparse(target).query:
                     if target not in visited and target not in agenda:
                         agenda.append(target)
 
@@ -49,6 +51,7 @@ while agenda and len(pages) < 169:
                     for element in soup(["script", "style", "noscript"]):
                         element.decompose()
 
+                    # Extract the title and content of the page
                     if soup.title is not None:
                         title = soup.title.get_text(strip=True)
                     else:
@@ -59,13 +62,13 @@ while agenda and len(pages) < 169:
                     #now we save both the title and the actual text of the page
                     pages[req.url] = {"title": title,"content": content}
 
-                    # Find all links on the current page
+                    # Find all links on the current page and add them to the agenda (if they belong to the same server)
                     for link in soup.select("a[href]"):
                         target = urljoin(req.url, link["href"])
                         target = urldefrag(target).url
 
                         # Only follow links that belong to the same server
-                        if urlparse(target).netloc == server and urlparse(target).scheme in ["http", "https"]:
+                        if urlparse(target).netloc == server and urlparse(target).scheme in ["http", "https"] and not urlparse(target).query:
 
                             # Skip URLs that have already been visited or are waiting in the agenda
                             if target not in visited and target not in agenda:

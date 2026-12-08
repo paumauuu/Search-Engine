@@ -1,24 +1,107 @@
 /* General page styling */
+
 body {
     font-family: 'Manrope', sans-serif;
-    background-color: #f8f9fc;
-    color: #1c2d4a;
     margin: 0;
     padding: 0;
 }
 
+/* Homepage */
+
+.home-page {
+    background-color: #1d232e;
+    color: #f8f9fc;
+    text-align: center;
+}
+
+.home-container {
+    height: 95vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.home-page h1 {
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.home-page p {
+    color: #a5bfe8;
+    margin-bottom: 25px;
+    font-size: 15px;
+}
+
+/* Search bar */
+.home-page input {
+    width: 300px;
+    padding: 13px;
+    font-size: 15px;
+    font-family: 'Manrope', sans-serif;
+    border: 1px solid #718bb8;
+    border-radius: 6px;
+    background-color: #f8f9fc;
+    color: #1d232e;
+    outline: none;
+}
+
+.home-page input:focus {
+    border: 2px solid #a5bfe8;
+}
+
+.home-page input::placeholder {
+    color: #8290a5;
+}
+
+.home-page button {
+    padding: 13px 22px;
+    font-size: 15px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 600;
+    background-color: #718bb8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-left: 5px;
+}
+
+/* Button hover effect */
+.home-page button:hover {
+    background-color: #829bc5;
+}
+
+/* Pink accent */
+.accent {
+    width: 35px;
+    height: 3px;
+    background-color: #e8a5cb;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+
+
+/* Search results page */
+
+.results-page {
+    background-color: #f8f9fc;
+    color: #1c2d4a;
+}
 
 /* Main content */
-.container {
+.results-page .container {
     max-width: 850px;
     margin: 60px auto;
     padding: 20px;
 }
 
 /* Page heading */
-h1 {
+.results-page h1 {
     color: #1c2d4a;
-    font-size: 32px;
+    font-size: 35px;
     margin-bottom: 10px;
 }
 
@@ -64,6 +147,15 @@ h1 {
     font-size: 15px;
     line-height: 1.6;
     margin: 0;
+}
+
+/* Highlighted search term */
+.teaser mark {
+    background-color: #fbd6e8;
+    color: #1c2d4a;
+    font-weight: 700;
+    padding: 1px 3px;
+    border-radius: 3px;
 }
 
 /* No results message */
