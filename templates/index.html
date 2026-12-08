@@ -2,90 +2,10 @@
 <html>
 <head>
     <title>Let's search the CIA</title>
-
+    
     <!-- Manrope font -->
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        /* Background and overall design */
-        body {
-            background-color: #1d232e;
-            color: #f8f9fc;
-            font-family: 'Manrope', sans-serif;
-            text-align: center;
-            margin: 0;
-        }
-
-        /* Puts everything in the middle */
-        .container {
-            height: 95vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-
-        h1 {
-            font-size: 40px;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        p {
-            color: #a5bfe8;
-            margin-bottom: 25px;
-            font-size: 15px;
-        }
-
-        /* Search bar size and form */
-        input {
-            width: 300px;
-            padding: 13px;
-            font-size: 15px;
-            font-family: 'Manrope', sans-serif;
-            border: 1px solid #718bb8;
-            border-radius: 6px;
-            background-color: #f8f9fc;
-            color: #1d232e;
-            outline: none;
-        }
-
-        input:focus {
-            border: 2px solid #a5bfe8;
-        }
-
-        input::placeholder {
-            color: #8290a5;
-        }
-
-        button {
-            padding: 13px 22px;
-            font-size: 15px;
-            font-family: 'Manrope', sans-serif;
-            font-weight: 600;
-            background-color: #718bb8;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-left: 5px;
-        }
-
-        /* Button hover effect */
-        button:hover {
-            background-color: #829bc5;
-        }
-
-        /* Small pink accent, because why not? */
-        .accent {
-            width: 35px;
-            height: 3px;
-            background-color: #e8a5cb;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
