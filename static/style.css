@@ -178,3 +178,35 @@ body {
     text-decoration: underline;
     text-decoration-color: #ffabd9;
 }
+
+/* styles the page navigation, also relevant to get a better overview */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 35px;
+}
+
+/* Styles navigation links (with hover effect) */
+.pagination a{
+    padding: 8px 12px;
+    border-radius: 6px;
+    text-decoration: none;
+    background-color: #718bb8;
+    color: #ffffff;
+}
+
+
+.pagination a:hover {
+    background-color: #ffabd9;
+    color: #ffffff;
+}
+
+/* Styles current page number */
+.page-info {
+    text-align: center;
+    color: #45618f;
+    font-size: 13px;
+    margin-top: 30px;
+    margin-bottom: -20px;
+}

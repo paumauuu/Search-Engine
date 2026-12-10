@@ -1,7 +1,7 @@
 import re
 from flask import Flask, render_template, request
 from whoosh.index import open_dir
-from whoosh.qparser import MultifieldParser, AndGroup
+from whoosh.qparser import MultifieldParser, AndGroup, OrGroup
 
 # Create the Flask application
 app = Flask(__name__)
@@ -10,27 +10,33 @@ app = Flask(__name__)
 ix = open_dir("indexdir")
 
 
-def search(query_string):
+def search(query_string, page_number):
 
     if not query_string.strip():
-        return []
+        return [], 0
 
     # Titles are more important than normal content matches
-    parser = MultifieldParser(
-        ["title", "content", "url_words"],
-        ix.schema,
-        fieldboosts={"title": 3.0},
-        group=AndGroup
-    )
+    parser = MultifieldParser(["title", "content", "url_words"], ix.schema, fieldboosts={"title": 6.9, "url_words": 2.0}, group=AndGroup)
 
     query = parser.parse(query_string)
 
     with ix.searcher() as searcher:
-        results = searcher.search(query)
+        results = searcher.search(query, limit=None)
+
+        # if we dont find anything try searching for individual words instead
+        if len(results) == 0:
+            parser = MultifieldParser(["title", "content", "url_words"], ix.schema, group=OrGroup, fieldboosts={"title": 3.0})
+            query = parser.parse(query_string)
+            results = searcher.search(query, limit=None)
+
+        # 10 results per page
+        total_pages = (len(results) + 9) // 10
+        start = (page_number - 1) * 10
+        end = start + 10
 
         search_results = []
 
-        for result in results:
+        for result in results[start:end]:
 
             content = result["content"]
 
@@ -45,7 +51,7 @@ def search(query_string):
                 if position != -1:
                     matches.append((position, word))
 
-            # Create a preview around the first matching word
+            # Create a preview around first matching word
             if matches:
                 position = matches[0][0]
                 start = max(0, position - 60)
@@ -59,7 +65,7 @@ def search(query_string):
                 if end < len(content):
                     teaser = teaser + "..."
 
-                # Store the matching words for highlighting
+                #Store matching words for highlighting
                 matched_words = [word for pos, word in matches]
 
             else:
@@ -70,64 +76,41 @@ def search(query_string):
 
                 matched_words = []
 
-            # Split the teaser into matching and non-matching parts
+            # Split teaser into matching and not matching parts
             teaser_parts = []
             marked_words = []
 
             if matched_words:
-                pattern = re.compile(
-                    "|".join(
-                        re.escape(word)
-                        for word in sorted(matched_words, key=len, reverse=True)
-                    ),
-                    re.IGNORECASE
-                )
+                sorted_words = sorted(matched_words, key=len, reverse=True)
+                words = [re.escape(word) for word in sorted_words]
+                pattern = re.compile("|".join(words), re.IGNORECASE)
 
                 last_end = 0
 
                 for match in pattern.finditer(teaser):
                     word = match.group()
 
-                    teaser_parts.append({
-                        "text": teaser[last_end:match.start()],
-                        "matched": False
-                    })
+                    teaser_parts.append({"text": teaser[last_end:match.start()], "matched": False})
 
                     if word.lower() not in marked_words:
-                        teaser_parts.append({
-                            "text": word,
-                            "matched": True
-                        })
+                        teaser_parts.append({"text": word, "matched": True})
                         marked_words.append(word.lower())
                     else:
-                        teaser_parts.append({
-                            "text": word,
-                            "matched": False
-                        })
+                        teaser_parts.append({"text": word, "matched": False})
 
                     last_end = match.end()
 
-                teaser_parts.append({
-                    "text": teaser[last_end:],
-                    "matched": False
-                })
+                teaser_parts.append({"text": teaser[last_end:], "matched": False})
 
             else:
-                teaser_parts.append({
-                    "text": teaser,
-                    "matched": False
-                })
+                teaser_parts.append({"text": teaser, "matched": False})
 
-            # Information for the user
-            page = {
-                "url": result["url"],
-                "title": result["title"],
-                "teaser_parts": teaser_parts
-            }
+            # Random Information for the user
+            page = {"url": result["url"], "title": result["title"], "teaser_parts": teaser_parts}
 
             search_results.append(page)
 
-        return search_results
+        return search_results, total_pages
 
 
 # Display the homepage (defined in index.html)
@@ -140,13 +123,17 @@ def home():
 @app.route("/search")
 def search_page():
 
-    # Get the search query from the URL
     query = request.args.get("q", "")
 
-    # Search for matching pages using Whoosh
-    results = search(query)
+    #default is page 1
+    page_number = max(1, request.args.get("page", 1, type=int))
 
-    return render_template("results.html", results=results, query=query)
+    results, total_pages = search(query, page_number)
+
+    # Create a range of page numbers for pagination (add on, allowing the user to navigate through results)
+    pages = range(1, total_pages + 1)
+
+    return render_template("results.html", results=results, query=query, page_number=page_number, total_pages=total_pages)
 
 
 # Run the application

@@ -19,7 +19,8 @@
             <div class="result">
                 <h3><a href="{{ page.url }}">{{ page.title }}</a></h3>
                 <p class="url">{{ page.url }}</p>
-
+                
+                <!-- Add on: Display the teaser with highlighted matched parts -->
                 <p class="teaser">
                     {% for part in page.teaser_parts %}
                         {% if part.matched %}
@@ -37,7 +38,31 @@
         {% endif %}
 
         <a class="back-link" href="/">← Back to search</a>
+            
+        <!-- Show the current page number and total number of pages (better overview)-->
+        <p class="page-info">Page {{ page_number }} of {{ total_pages }}</p>
+            
+        <!-- Add on: Pagination (page navigation) links to navigate through the search results (previous and next) -->
+        <div class="pagination">
 
+            {% if page_number > 1 %}
+                <a href="{{ url_for('search_page', q=query, page=page_number - 1) }}">‹</a>
+            {% endif %}
+
+            {% for number in pages %}
+                {% if number == page_number or number == 1 or number == total_pages or number == page_number - 1 or number == page_number + 1 %}
+                    {% if number == page_number %}
+                        <strong>{{ number }}</strong>
+                    {% else %}
+                        <a href="{{ url_for('search_page', q=query, page=number) }}">{{ number }}</a>
+                    {% endif %}
+                    {% endif %}
+            {% endfor %}
+
+            {% if page_number < total_pages %}
+                <a href="{{ url_for('search_page', q=query, page=page_number + 1) }}">›</a>
+            {% endif %}
+        </div>
     </div>
 
 </body>
